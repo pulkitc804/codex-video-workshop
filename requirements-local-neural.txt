@@ -1,0 +1,4 @@
+-r requirements.txt
+kokoro-onnx>=0.6.1,<0.7
+soundfile>=0.13,<1
+espeakng-loader>=0.2.4,<0.3

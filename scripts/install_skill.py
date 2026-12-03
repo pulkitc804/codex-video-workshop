@@ -6,7 +6,8 @@ from pathlib import Path
 import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = ['SKILL.md', 'make_video.py', 'README.md', 'requirements.txt']
+FILES = ['SKILL.md', 'make_video.py', 'README.md', 'requirements.txt',
+         'requirements-neural.txt', 'requirements-local-neural.txt']
 DIRECTORIES = ['agents', 'storyboards', 'scripts']
 
 
