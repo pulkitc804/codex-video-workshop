@@ -1,0 +1,230 @@
+[
+  {
+    "start": 0,
+    "end": 8.042,
+    "title": "The goal",
+    "narration": "Let us solve problem one, slowly. We want the longest block of numbers that contains at most two different numbers."
+  },
+  {
+    "start": 8.042,
+    "end": 16.25,
+    "title": "Different values and length",
+    "narration": "Look at one, two, one, two. There are four numbers in this block. But there are only two different values: one and two."
+  },
+  {
+    "start": 16.25,
+    "end": 24.375,
+    "title": "The numbers must stay next to each other",
+    "narration": "We must choose a continuous block. We cannot skip numbers in the middle. This continuous block is called a subarray."
+  },
+  {
+    "start": 24.375,
+    "end": 32.75,
+    "title": "At most means two or fewer",
+    "narration": "At most two also allows just one different value. So one, one, one is allowed. Repeating a number is fine."
+  },
+  {
+    "start": 32.75,
+    "end": 41.292,
+    "title": "K limits kinds, not copies",
+    "narration": "In this lesson, K limits how many different values we have. It does not limit how many times each value can repeat."
+  },
+  {
+    "start": 41.292,
+    "end": 49.833,
+    "title": "A window is the block we are checking",
+    "narration": "We call our current block a window. The left pointer marks its first position. The right pointer marks its last position."
+  },
+  {
+    "start": 49.833,
+    "end": 57.958,
+    "title": "Grow, check, shrink",
+    "narration": "Move right to include the next number. If that creates too many different values, move left until the window is allowed again."
+  },
+  {
+    "start": 57.958,
+    "end": 67.125,
+    "title": "A map remembers the copies",
+    "narration": "Our map stores two pieces of information. The key is a number. The value says how many copies are inside the current window."
+  },
+  {
+    "start": 67.125,
+    "end": 75.792,
+    "title": "Read the map",
+    "narration": "One maps to two means two copies of one. Two maps to two means two copies of two. Two keys means two different values."
+  },
+  {
+    "start": 75.792,
+    "end": 84.875,
+    "title": "Why a set is not enough here",
+    "narration": "If one copy of one leaves, another copy may remain. We must remember its count. That is why a frequency map helps us."
+  },
+  {
+    "start": 84.875,
+    "end": 94.708,
+    "title": "Start with an empty window",
+    "narration": "Now let us run the algorithm from the beginning. Left starts at position zero. Best starts at zero because we have not checked anything yet."
+  },
+  {
+    "start": 94.708,
+    "end": 103.667,
+    "title": "Add the first 1",
+    "narration": "Right reaches the first one. Add it to the map with count one. The window has one different value. Its length is one."
+  },
+  {
+    "start": 103.667,
+    "end": 113.167,
+    "title": "Add 2",
+    "narration": "Move right to two. Add two with count one. We now have two different values, so this window is allowed. Best becomes two."
+  },
+  {
+    "start": 113.167,
+    "end": 122.917,
+    "title": "Add another 1",
+    "narration": "Move right to one again. Increase the count of one to two. We still have only two different values. The window length is now three."
+  },
+  {
+    "start": 122.917,
+    "end": 132.542,
+    "title": "Add another 2",
+    "narration": "Move right to two again. Its count becomes two. The block one, two, one, two is valid. Save its length, four, in best."
+  },
+  {
+    "start": 132.542,
+    "end": 142.75,
+    "title": "Add 3: too many different values",
+    "narration": "Now add three. The map has keys one, two, and three. That is three different values. Our limit is two, so this window is too large."
+  },
+  {
+    "start": 142.75,
+    "end": 153.625,
+    "title": "Remove the first 1",
+    "narration": "Remove the number at left. That is the first one. Its count falls from two to one. Move left forward. Three different values still remain."
+  },
+  {
+    "start": 153.625,
+    "end": 164.333,
+    "title": "Remove the first 2",
+    "narration": "The window is still invalid. Remove the next number, two. Its count falls to one. Move left again. We still have three different values."
+  },
+  {
+    "start": 164.333,
+    "end": 174.25,
+    "title": "Remove the last remaining 1",
+    "narration": "Remove the next one. Its count reaches zero. Delete its key from the map. Now only two and three remain, so the window is valid."
+  },
+  {
+    "start": 174.25,
+    "end": 185.875,
+    "title": "Current length and best are different",
+    "narration": "Our current window is two, three. Its length is two. But the earlier window had length four. Best keeps four. We return best, not the final window length."
+  },
+  {
+    "start": 185.875,
+    "end": 195.792,
+    "title": "Why do we need while?",
+    "narration": "Notice that we removed three numbers before the window became valid. A while loop keeps checking. An if statement would remove only one number."
+  },
+  {
+    "start": 195.792,
+    "end": 204.25,
+    "title": "The Java code",
+    "narration": "Here is the whole method. We will connect each part to the pictures we just watched. You do not need to memorize it."
+  },
+  {
+    "start": 204.25,
+    "end": 213.917,
+    "title": "Create the map and pointers",
+    "narration": "The map connects an integer value to its integer count. Left marks the start. Best remembers the longest valid length we have found."
+  },
+  {
+    "start": 213.917,
+    "end": 222.875,
+    "title": "Move right and read the new number",
+    "narration": "The for loop moves right through the array. Current is the number at that position. Reading current does not change the input array."
+  },
+  {
+    "start": 222.875,
+    "end": 231.417,
+    "title": "Increase its frequency",
+    "narration": "Get or default reads the old count. If the key is missing, use zero. Add one, then put the new count into the map."
+  },
+  {
+    "start": 231.417,
+    "end": 240.208,
+    "title": "Check the number of different values",
+    "narration": "Map size counts the keys. While that size is greater than K, the window contains too many different values, so we must shrink."
+  },
+  {
+    "start": 240.208,
+    "end": 250.792,
+    "title": "Remove one occurrence from the left",
+    "narration": "Leaving is the number at the left edge. Subtract one from its count. If no copies remain, remove its key. Otherwise, save the smaller count."
+  },
+  {
+    "start": 250.792,
+    "end": 260.125,
+    "title": "Move left forward",
+    "narration": "Then increase left by one. The while loop checks again. We keep doing this until the window contains at most K different values."
+  },
+  {
+    "start": 260.125,
+    "end": 269.958,
+    "title": "Measure the valid window",
+    "narration": "Right minus left plus one counts every position, including both ends. Compare this length with best. Save whichever number is larger."
+  },
+  {
+    "start": 269.958,
+    "end": 277.792,
+    "title": "Return the remembered answer",
+    "narration": "When the loop finishes, return best. For our example, best is four, from the earlier block one, two, one, two."
+  },
+  {
+    "start": 277.792,
+    "end": 287.333,
+    "title": "Why does this find the longest block?",
+    "narration": "For each right position, we keep the longest valid window ending there. We only remove a starting position after it makes the window invalid."
+  },
+  {
+    "start": 287.333,
+    "end": 298.458,
+    "title": "Why can we leave old starts behind?",
+    "narration": "Adding more numbers cannot reduce the number of different values. So an invalid start will stay invalid as right moves forward. We can safely leave it behind."
+  },
+  {
+    "start": 298.458,
+    "end": 308.917,
+    "title": "Two forward walks",
+    "narration": "Right moves forward at most N times. Left also moves forward at most N times in the entire run. It does not restart for each right position."
+  },
+  {
+    "start": 308.917,
+    "end": 320.208,
+    "title": "Time and memory",
+    "narration": "With average constant time map operations, total time is O of N. The map holds current different values: at most K plus one briefly, and never more than N."
+  },
+  {
+    "start": 320.208,
+    "end": 329.583,
+    "title": "Two small edge cases",
+    "narration": "If the array is empty, the answer is zero. If K is zero, no nonempty window is allowed. The answer is also zero."
+  },
+  {
+    "start": 329.583,
+    "end": 342.958,
+    "title": "Your turn: pause and try",
+    "narration": "Pause here. For four, four, two, with K equal to one, what is the longest allowed block? What should happen when two enters?"
+  },
+  {
+    "start": 342.958,
+    "end": 352.875,
+    "title": "Practice answer",
+    "narration": "The two fours form a valid block of length two. When two enters, remove both fours before the window is valid again. Best stays two."
+  },
+  {
+    "start": 352.875,
+    "end": 363.75,
+    "title": "The idea to remember",
+    "narration": "Grow right. Count copies. Shrink left if there are too many different values. Remove keys at zero. Remember the longest valid length."
+  }
+]

@@ -24,6 +24,23 @@ class NarrationTests(unittest.TestCase):
             'backend': 'edge', 'voice': 'en-US-AndrewMultilingualNeural'
         })
         self.assertEqual(offline['voice'], 'Samantha')
+        local = make_video.speech_settings(self.args('kokoro'), {
+            'backend': 'edge', 'voice': 'en-US-AndrewMultilingualNeural'
+        })
+        self.assertEqual(local['voice'], 'af_heart')
+        self.assertEqual(local['kokoro_speed'], .95)
+
+    def test_local_cache_changes_with_model_voices_and_speed(self):
+        settings = make_video.speech_settings(self.args('kokoro'), {})
+        settings.update(model_sha256='model-a', voices_sha256='voices-a')
+        with patch.object(make_video, 'package_version', return_value='test-version'):
+            keys = {make_video.speech_key('Example.', changed) for changed in [
+                settings,
+                {**settings, 'model_sha256': 'model-b'},
+                {**settings, 'voices_sha256': 'voices-b'},
+                {**settings, 'kokoro_speed': 1.1},
+            ]}
+        self.assertEqual(len(keys), 4)
 
     def test_cache_does_not_reuse_different_voice_rate_or_text(self):
         settings = self.edge_settings()
@@ -68,6 +85,8 @@ class NarrationTests(unittest.TestCase):
             subprocess.run([sys.executable, str(root / 'scripts' / 'install_skill.py'),
                             '--destination', str(destination)], check=True, capture_output=True)
             self.assertTrue((destination / 'requirements-neural.txt').is_file())
+            self.assertTrue((destination / 'requirements-local-neural.txt').is_file())
+            self.assertTrue((destination / 'scripts' / 'download_kokoro.py').is_file())
             self.assertTrue((destination / 'requirements.txt').is_file())
             self.assertTrue((destination / 'SKILL.md').is_file())
 

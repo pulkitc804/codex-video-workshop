@@ -2,7 +2,7 @@
   "version": 1,
   "title": "Longest Subarray With At Most K Distinct Values",
   "subtitle": "A slow, visual explanation of sliding windows and frequency maps",
-  "voice": "en-US-AndrewMultilingualNeural",
+  "voice": "af_heart",
   "rate": 145,
   "scenes": [
     {
@@ -582,6 +582,6 @@
       "k": 2
     }
   ],
-  "backend": "edge",
-  "edge_rate": "-15%"
+  "backend": "kokoro",
+  "kokoro_speed": 0.95
 }

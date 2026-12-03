@@ -19,13 +19,15 @@ A code scene displays code as text. It does not execute it. Highlights use one-b
 
 ## Preview, render, and check
 
-Prefer `<skill-dir>/.venv/bin/python` when that runtime exists. Otherwise use an available Python environment, or create one and install `requirements-neural.txt` for neural voices. Pillow and FFmpeg are required. Check the available environment before installing anything.
+Prefer `<skill-dir>/.venv/bin/python` when that runtime exists. Otherwise use an available Python environment, or create one and install `requirements-local-neural.txt` for local Kokoro or `requirements-neural.txt` for Microsoft voices. Pillow and FFmpeg are required. Check the available environment before installing anything.
 
-Use `--backend edge` for requests for a more natural neural voice. This is Microsoft's online neural speech service through `edge-tts`, not ElevenLabs. State the actual provider when delivering the video. The narration text is sent to Microsoft when this backend is selected. It needs internet access and no API key. The default neural voice is `en-US-AndrewMultilingualNeural` at `--edge-rate=-15%`. Preserve a user's explicitly chosen voice and rate. For a different provider, use its real integration and credentials rather than labeling another voice as that provider.
+Use `--backend kokoro` for natural local neural narration. Set `voice` to `af_heart` and `kokoro_speed` to `0.95` unless the user chooses otherwise. Install the local neural requirements into the selected runtime. If assets are missing, use the bundled `scripts/download_kokoro.py` helper, which downloads official GitHub release files into the user's cache and validates SHA256 checksums. The setup downloads roughly 140 MB; inference then runs locally without sending narration to a service. Custom locations use `--kokoro-model` and `--kokoro-voices`. State the actual provider, Kokoro, when delivering the result. It loads one model and always runs inference sequentially. Its cache also includes model and voices hashes. Preserve a user's chosen voice and speed.
 
-Use `--backend say` for an offline macOS voice. Its speed is set in words per minute with `--rate 140`. Neural speed uses a percentage with `--edge-rate=-15%`. If the selected service fails, report and fix the error. Do not silently substitute a different provider or an offline voice.
+Use `--backend edge` when the user prefers Microsoft's online neural voice. This is Microsoft's online neural speech service through `edge-tts`. State the actual provider when delivering the video. The narration text is sent to Microsoft when this backend is selected. It needs internet access and no API key. This service may interrupt requests; do not repeatedly retry a failing service when the local backend is available. A provider change must be made explicit. The default neural voice is `en-US-AndrewMultilingualNeural` at `--edge-rate=-15%`. Preserve a user's explicitly chosen voice and rate. For a different provider, use its real integration and credentials rather than labeling another voice as that provider.
 
-List voices with `<python> <skill-dir>/make_video.py --backend edge --list-voices` or `--backend say --list-voices`. The renderer prepares at most three speech chunks simultaneously and caches decoded chunks by text, backend, voice, rate, provider version, and format. Retrying the same output reuses completed speech. Keep cache files outside the installed skill by using an explicit user output directory.
+Use `--backend say` for an offline macOS voice. Its speed is set in words per minute with `--rate 140`. Microsoft speech uses a percentage with `--edge-rate=-15%`; Kokoro uses `--kokoro-speed .95`. If the selected service fails, report and fix the error. Do not silently substitute a different provider or an offline voice.
+
+List voices with `<python> <skill-dir>/make_video.py --backend edge --list-voices` or `--backend say --list-voices`. For Microsoft and macOS voices, the renderer prepares at most three speech chunks simultaneously and caches decoded chunks by text, backend, voice, rate, provider version, and format. Retrying the same output reuses completed speech. Keep cache files outside the installed skill by using an explicit user output directory.
 
 Preview before the full render.
 
@@ -38,7 +40,7 @@ Inspect `storyboard.png` and representative individual files in `previews/`. Che
 Render the storyboard with the same command without `--preview`. Use the selected Python runtime and add the intended backend and voice options.
 
 ```sh
-<python> <skill-dir>/make_video.py /absolute/path/storyboard.json --output /absolute/path/video-output --backend edge --edge-rate=-15%
+<python> <skill-dir>/make_video.py /absolute/path/storyboard.json --output /absolute/path/video-output --backend kokoro --kokoro-speed .95
 ```
 
 The output includes `video.mp4`, `captions.srt`, `chapters.json`, and the source storyboard. Narration is synthetic. Chapters are exported as JSON; selectable MP4 chapters are not currently embedded by this generic renderer.

@@ -1,0 +1,487 @@
+1
+00:00:00,000 --> 00:00:02,667
+Let us solve problem one, slowly.
+
+2
+00:00:02,667 --> 00:00:08,042
+We want the longest block of numbers that contains at most two different numbers.
+
+3
+00:00:08,042 --> 00:00:10,000
+Look at one, two, one, two.
+
+4
+00:00:10,000 --> 00:00:12,375
+There are four numbers in this block.
+
+5
+00:00:12,375 --> 00:00:16,250
+But there are only two different values: one and two.
+
+6
+00:00:16,250 --> 00:00:18,583
+We must choose a continuous block.
+
+7
+00:00:18,583 --> 00:00:20,875
+We cannot skip numbers in the middle.
+
+8
+00:00:20,875 --> 00:00:24,375
+This continuous block is called a subarray.
+
+9
+00:00:24,375 --> 00:00:27,917
+At most two also allows just one different value.
+
+10
+00:00:27,917 --> 00:00:30,167
+So one, one, one is allowed.
+
+11
+00:00:30,167 --> 00:00:32,750
+Repeating a number is fine.
+
+12
+00:00:32,750 --> 00:00:36,750
+In this lesson, K limits how many different values we have.
+
+13
+00:00:36,750 --> 00:00:41,292
+It does not limit how many times each value can repeat.
+
+14
+00:00:41,292 --> 00:00:43,667
+We call our current block a window.
+
+15
+00:00:43,667 --> 00:00:46,417
+The left pointer marks its first position.
+
+16
+00:00:46,417 --> 00:00:49,833
+The right pointer marks its last position.
+
+17
+00:00:49,833 --> 00:00:52,208
+Move right to include the next number.
+
+18
+00:00:52,208 --> 00:00:57,958
+If that creates too many different values, move left until the window is allowed again.
+
+19
+00:00:57,958 --> 00:01:00,792
+Our map stores two pieces of information.
+
+20
+00:01:00,792 --> 00:01:02,417
+The key is a number.
+
+21
+00:01:02,417 --> 00:01:07,125
+The value says how many copies are inside the current window.
+
+22
+00:01:07,125 --> 00:01:09,917
+One maps to two means two copies of one.
+
+23
+00:01:09,917 --> 00:01:12,667
+Two maps to two means two copies of two.
+
+24
+00:01:12,667 --> 00:01:15,792
+Two keys means two different values.
+
+25
+00:01:15,792 --> 00:01:19,542
+If one copy of one leaves, another copy may remain.
+
+26
+00:01:19,542 --> 00:01:21,667
+We must remember its count.
+
+27
+00:01:21,667 --> 00:01:24,875
+That is why a frequency map helps us.
+
+28
+00:01:24,875 --> 00:01:27,917
+Now let us run the algorithm from the beginning.
+
+29
+00:01:27,917 --> 00:01:30,250
+Left starts at position zero.
+
+30
+00:01:30,250 --> 00:01:34,708
+Best starts at zero because we have not checked anything yet.
+
+31
+00:01:34,708 --> 00:01:36,750
+Right reaches the first one.
+
+32
+00:01:36,750 --> 00:01:38,958
+Add it to the map with count one.
+
+33
+00:01:38,958 --> 00:01:41,458
+The window has one different value.
+
+34
+00:01:41,458 --> 00:01:43,667
+Its length is one.
+
+35
+00:01:43,667 --> 00:01:45,375
+Move right to two.
+
+36
+00:01:45,375 --> 00:01:47,292
+Add two with count one.
+
+37
+00:01:47,292 --> 00:01:50,917
+We now have two different values, so this window is allowed.
+
+38
+00:01:50,917 --> 00:01:53,167
+Best becomes two.
+
+39
+00:01:53,167 --> 00:01:55,125
+Move right to one again.
+
+40
+00:01:55,125 --> 00:01:57,500
+Increase the count of one to two.
+
+41
+00:01:57,500 --> 00:02:00,167
+We still have only two different values.
+
+42
+00:02:00,167 --> 00:02:02,917
+The window length is now three.
+
+43
+00:02:02,917 --> 00:02:04,875
+Move right to two again.
+
+44
+00:02:04,875 --> 00:02:06,750
+Its count becomes two.
+
+45
+00:02:06,750 --> 00:02:09,667
+The block one, two, one, two is valid.
+
+46
+00:02:09,667 --> 00:02:12,542
+Save its length, four, in best.
+
+47
+00:02:12,542 --> 00:02:14,083
+Now add three.
+
+48
+00:02:14,083 --> 00:02:16,667
+The map has keys one, two, and three.
+
+49
+00:02:16,667 --> 00:02:18,917
+That is three different values.
+
+50
+00:02:18,917 --> 00:02:22,750
+Our limit is two, so this window is too large.
+
+51
+00:02:22,750 --> 00:02:24,750
+Remove the number at left.
+
+52
+00:02:24,750 --> 00:02:26,583
+That is the first one.
+
+53
+00:02:26,583 --> 00:02:28,917
+Its count falls from two to one.
+
+54
+00:02:28,917 --> 00:02:30,625
+Move left forward.
+
+55
+00:02:30,625 --> 00:02:33,625
+Three different values still remain.
+
+56
+00:02:33,625 --> 00:02:35,667
+The window is still invalid.
+
+57
+00:02:35,667 --> 00:02:37,792
+Remove the next number, two.
+
+58
+00:02:37,792 --> 00:02:39,708
+Its count falls to one.
+
+59
+00:02:39,708 --> 00:02:41,292
+Move left again.
+
+60
+00:02:41,292 --> 00:02:44,333
+We still have three different values.
+
+61
+00:02:44,333 --> 00:02:46,083
+Remove the next one.
+
+62
+00:02:46,083 --> 00:02:48,000
+Its count reaches zero.
+
+63
+00:02:48,000 --> 00:02:50,042
+Delete its key from the map.
+
+64
+00:02:50,042 --> 00:02:54,250
+Now only two and three remain, so the window is valid.
+
+65
+00:02:54,250 --> 00:02:56,417
+Our current window is two, three.
+
+66
+00:02:56,417 --> 00:02:58,083
+Its length is two.
+
+67
+00:02:58,083 --> 00:03:00,583
+But the earlier window had length four.
+
+68
+00:03:00,583 --> 00:03:02,167
+Best keeps four.
+
+69
+00:03:02,167 --> 00:03:05,875
+We return best, not the final window length.
+
+70
+00:03:05,875 --> 00:03:10,125
+Notice that we removed three numbers before the window became valid.
+
+71
+00:03:10,125 --> 00:03:12,167
+A while loop keeps checking.
+
+72
+00:03:12,167 --> 00:03:15,792
+An if statement would remove only one number.
+
+73
+00:03:15,792 --> 00:03:17,708
+Here is the whole method.
+
+74
+00:03:17,708 --> 00:03:21,375
+We will connect each part to the pictures we just watched.
+
+75
+00:03:21,375 --> 00:03:24,250
+You do not need to memorize it.
+
+76
+00:03:24,250 --> 00:03:27,917
+The map connects an integer value to its integer count.
+
+77
+00:03:27,917 --> 00:03:29,750
+Left marks the start.
+
+78
+00:03:29,750 --> 00:03:33,917
+Best remembers the longest valid length we have found.
+
+79
+00:03:33,917 --> 00:03:36,417
+The for loop moves right through the array.
+
+80
+00:03:36,417 --> 00:03:39,042
+Current is the number at that position.
+
+81
+00:03:39,042 --> 00:03:42,875
+Reading current does not change the input array.
+
+82
+00:03:42,875 --> 00:03:45,375
+Get or default reads the old count.
+
+83
+00:03:45,375 --> 00:03:47,875
+If the key is missing, use zero.
+
+84
+00:03:47,875 --> 00:03:51,417
+Add one, then put the new count into the map.
+
+85
+00:03:51,417 --> 00:03:53,542
+Map size counts the keys.
+
+86
+00:03:53,542 --> 00:04:00,208
+While that size is greater than K, the window contains too many different values, so we must shrink.
+
+87
+00:04:00,208 --> 00:04:02,750
+Leaving is the number at the left edge.
+
+88
+00:04:02,750 --> 00:04:04,875
+Subtract one from its count.
+
+89
+00:04:04,875 --> 00:04:07,750
+If no copies remain, remove its key.
+
+90
+00:04:07,750 --> 00:04:10,792
+Otherwise, save the smaller count.
+
+91
+00:04:10,792 --> 00:04:12,875
+Then increase left by one.
+
+92
+00:04:12,875 --> 00:04:14,875
+The while loop checks again.
+
+93
+00:04:14,875 --> 00:04:20,125
+We keep doing this until the window contains at most K different values.
+
+94
+00:04:20,125 --> 00:04:24,917
+Right minus left plus one counts every position, including both ends.
+
+95
+00:04:24,917 --> 00:04:27,000
+Compare this length with best.
+
+96
+00:04:27,000 --> 00:04:29,958
+Save whichever number is larger.
+
+97
+00:04:29,958 --> 00:04:32,500
+When the loop finishes, return best.
+
+98
+00:04:32,500 --> 00:04:37,792
+For our example, best is four, from the earlier block one, two, one, two.
+
+99
+00:04:37,792 --> 00:04:42,375
+For each right position, we keep the longest valid window ending there.
+
+100
+00:04:42,375 --> 00:04:47,333
+We only remove a starting position after it makes the window invalid.
+
+101
+00:04:47,333 --> 00:04:51,458
+Adding more numbers cannot reduce the number of different values.
+
+102
+00:04:51,458 --> 00:04:55,583
+So an invalid start will stay invalid as right moves forward.
+
+103
+00:04:55,583 --> 00:04:58,458
+We can safely leave it behind.
+
+104
+00:04:58,458 --> 00:05:01,000
+Right moves forward at most N times.
+
+105
+00:05:01,000 --> 00:05:05,500
+Left also moves forward at most N times in the entire run.
+
+106
+00:05:05,500 --> 00:05:08,917
+It does not restart for each right position.
+
+107
+00:05:08,917 --> 00:05:13,667
+With average constant time map operations, total time is O of N.
+
+108
+00:05:13,667 --> 00:05:20,208
+The map holds current different values: at most K plus one briefly, and never more than N.
+
+109
+00:05:20,208 --> 00:05:23,333
+If the array is empty, the answer is zero.
+
+110
+00:05:23,333 --> 00:05:26,833
+If K is zero, no nonempty window is allowed.
+
+111
+00:05:26,833 --> 00:05:29,583
+The answer is also zero.
+
+112
+00:05:29,583 --> 00:05:30,875
+Pause here.
+
+113
+00:05:30,875 --> 00:05:36,167
+For four, four, two, with K equal to one, what is the longest allowed block?
+
+114
+00:05:36,167 --> 00:05:42,958
+What should happen when two enters?
+
+115
+00:05:42,958 --> 00:05:46,167
+The two fours form a valid block of length two.
+
+116
+00:05:46,167 --> 00:05:50,708
+When two enters, remove both fours before the window is valid again.
+
+117
+00:05:50,708 --> 00:05:52,875
+Best stays two.
+
+118
+00:05:52,875 --> 00:05:54,292
+Grow right.
+
+119
+00:05:54,292 --> 00:05:55,833
+Count copies.
+
+120
+00:05:55,833 --> 00:05:58,958
+Shrink left if there are too many different values.
+
+121
+00:05:58,958 --> 00:06:00,833
+Remove keys at zero.
+
+122
+00:06:00,833 --> 00:06:03,750
+Remember the longest valid length.

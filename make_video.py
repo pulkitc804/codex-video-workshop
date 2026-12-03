@@ -301,9 +301,9 @@ def srt_time(seconds):
 
 def speech_settings(args, data):
     backend = args.backend or data.get('backend', 'say')
-    if not isinstance(backend, str) or backend not in {'say', 'edge'}:
-        fail('backend must be say or edge.')
-    default_voice = 'en-US-AndrewMultilingualNeural' if backend == 'edge' else 'Samantha'
+    if not isinstance(backend, str) or backend not in {'say', 'edge', 'kokoro'}:
+        fail('backend must be say, edge, or kokoro.')
+    default_voice = {'edge': 'en-US-AndrewMultilingualNeural', 'say': 'Samantha', 'kokoro': 'af_heart'}[backend]
     same_backend = backend == data.get('backend', 'say')
     voice = args.voice or (data.get('voice') if same_backend else None) or default_voice
     string(voice, 'voice')
@@ -315,25 +315,39 @@ def speech_settings(args, data):
         fail('edge_rate must be a signed percentage such as -15% or +0%.')
     if not -80 <= int(edge_rate[:-1]) <= 100:
         fail('edge_rate must be between -80% and +100%.')
-    if backend == 'edge' and args.rate is not None:
-        fail('For edge narration, use --edge-rate=-15% instead of --rate.')
-    return {'backend': backend, 'voice': voice, 'rate': rate, 'edge_rate': edge_rate}
+    if backend != 'say' and args.rate is not None:
+        fail('Use --edge-rate for edge or --kokoro-speed for kokoro instead of --rate.')
+    settings = {'backend': backend, 'voice': voice, 'rate': rate, 'edge_rate': edge_rate}
+    if backend == 'kokoro':
+        speed = getattr(args, 'kokoro_speed', None)
+        speed = speed if speed is not None else data.get('kokoro_speed', .95)
+        if type(speed) not in {int, float} or not .5 <= speed <= 2:
+            fail('kokoro_speed must be a number from 0.5 through 2.')
+        assets = Path.home() / '.cache' / 'codex-video-workshop' / 'kokoro'
+        settings.update(kokoro_speed=speed,
+                        kokoro_model=str(getattr(args, 'kokoro_model', None) or data.get('kokoro_model') or assets / 'kokoro-v1.0.int8.onnx'),
+                        kokoro_voices=str(getattr(args, 'kokoro_voices', None) or data.get('kokoro_voices') or assets / 'voices-v1.0.bin'))
+    return settings
 
 
 def speech_key(caption, settings):
     provider_version = 'macos-say'
-    if settings['backend'] == 'edge':
+    if settings['backend'] in {'edge', 'kokoro'}:
+        package = 'kokoro-onnx' if settings['backend'] == 'kokoro' else 'edge-tts'
         try:
-            provider_version = package_version('edge-tts')
+            provider_version = package_version(package)
         except PackageNotFoundError:
-            fail('Neural narration requires edge-tts. Install requirements-neural.txt with this Python interpreter.')
+            fail(f'Missing {package}. Install the matching neural requirements with this Python interpreter.')
     payload = {'format': 'pcm-s16le-mono-24000-v1', 'provider_version': provider_version,
                'caption': caption, 'backend': settings['backend'], 'voice': settings['voice'],
                'rate': settings['edge_rate'] if settings['backend'] == 'edge' else settings['rate']}
+    if settings['backend'] == 'kokoro':
+        payload.update(rate=settings['kokoro_speed'], language='en-us',
+                       model_sha256=settings.get('model_sha256'), voices_sha256=settings.get('voices_sha256'))
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
 
-def generate_speech(caption, settings, cache, key):
+def generate_speech(caption, settings, cache, key, model=None):
     destination = cache / f'{key}.pcm'
     if destination.exists():
         pcm = destination.read_bytes()
@@ -344,13 +358,23 @@ def generate_speech(caption, settings, cache, key):
         source = temp / 'caption.txt'
         source.write_text(caption)
         audio = temp / ('speech.mp3' if settings['backend'] == 'edge' else 'speech.aiff')
-        if settings['backend'] == 'edge':
+        if settings['backend'] == 'kokoro':
+            import soundfile
+            try:
+                samples, sample_rate = model.create(caption, voice=settings['voice'],
+                                                    speed=settings['kokoro_speed'], lang='en-us')
+                soundfile.write(str(audio), samples, sample_rate, format='WAV')
+            except Exception as error:
+                fail(f'kokoro speech generation failed: {error}')
+            command = None
+        elif settings['backend'] == 'edge':
             command = [sys.executable, '-m', 'edge_tts', '--voice', settings['voice'],
                        '--rate=' + settings['edge_rate'], '--file', str(source), '--write-media', str(audio)]
         else:
             command = ['say', '-v', settings['voice'], '-r', str(settings['rate']), '-f', str(source), '-o', str(audio)]
         try:
-            subprocess.run(command, check=True, timeout=75, capture_output=True, text=True)
+            if command is not None:
+                subprocess.run(command, check=True, timeout=75, capture_output=True, text=True)
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
             detail = getattr(error, 'stderr', '') or str(error)
             if isinstance(detail, bytes):
@@ -369,13 +393,42 @@ def generate_speech(caption, settings, cache, key):
 
 def prepare_speech(data, settings, cache, workers):
     cache.mkdir(parents=True, exist_ok=True)
+    model = None
+    if settings['backend'] == 'kokoro':
+        for label, field in [('model', 'kokoro_model'), ('voices', 'kokoro_voices')]:
+            path = Path(settings[field]).expanduser()
+            if not path.is_file():
+                fail(f'Missing Kokoro {label}: {path}. Run scripts/download_kokoro.py first.')
+            settings[field] = str(path)
+            with path.open('rb') as source:
+                settings[label + '_sha256'] = hashlib.file_digest(source, 'sha256').hexdigest()
+        try:
+            from kokoro_onnx import Kokoro
+            from kokoro_onnx.config import EspeakConfig
+            import espeakng_loader
+            model = Kokoro(settings['kokoro_model'], settings['kokoro_voices'],
+                           espeak_config=EspeakConfig(lib_path=espeakng_loader.get_library_path(),
+                                                      data_path=espeakng_loader.get_data_path()))
+        except Exception as error:
+            fail(f'Cannot load local Kokoro speech: {error}. Install requirements-local-neural.txt.')
     jobs = {}
     for scene in data['scenes']:
         for caption in caption_chunks(scene['narration']):
             jobs[speech_key(caption, settings)] = caption
     prepared = {}
+    display_rate = str(settings['rate']) + ' WPM'
+    if settings['backend'] == 'edge':
+        display_rate = settings['edge_rate']
+    elif settings['backend'] == 'kokoro':
+        display_rate = str(settings['kokoro_speed']) + ' speed'
     print(f'Preparing {len(jobs)} speech chunks using {settings["backend"]}, '
-          f'{settings["voice"]}, {settings["edge_rate"] if settings["backend"] == "edge" else str(settings["rate"]) + " WPM"}.', flush=True)
+          f'{settings["voice"]}, {display_rate}.', flush=True)
+    if model is not None:
+        # One shared model, with sequential inference to bound memory and CPU use.
+        for key, caption in jobs.items():
+            prepared[key] = generate_speech(caption, settings, cache, key, model)
+            print(f'Speech ready: {len(prepared)}/{len(jobs)}', flush=True)
+        return prepared
     with ThreadPoolExecutor(max_workers=workers) as pool:
         futures = {pool.submit(generate_speech, caption, settings, cache, key): key for key, caption in jobs.items()}
         try:
@@ -402,8 +455,11 @@ def main():
     parser.add_argument('storyboard', type=Path, nargs='?')
     parser.add_argument('--output', type=Path, help='Output directory; default output/<storyboard-name>.')
     parser.add_argument('--preview', action='store_true', help='Render scene PNGs and a contact sheet, without speech.')
-    parser.add_argument('--backend', choices=['say', 'edge'], help='Offline macOS say or online Microsoft neural speech.')
+    parser.add_argument('--backend', choices=['say', 'edge', 'kokoro'], help='Local Kokoro neural, offline macOS say, or online Microsoft speech.')
     parser.add_argument('--edge-rate', help='Neural speed as a signed percentage, for example --edge-rate=-15%%.')
+    parser.add_argument('--kokoro-model', type=Path, help='Local ONNX model file.')
+    parser.add_argument('--kokoro-voices', type=Path, help='Local Kokoro voices file.')
+    parser.add_argument('--kokoro-speed', type=float, help='Local neural speed from 0.5 to 2; default 0.95.')
     parser.add_argument('--workers', type=int, choices=[1, 2, 3], default=3, help='Maximum simultaneous speech requests.')
     parser.add_argument('--cache', type=Path, help='Reusable speech-cache directory.')
     parser.add_argument('--voice', help='Override the storyboard voice; list voices with --list-voices.')
@@ -416,6 +472,8 @@ def main():
         if args.backend == 'edge':
             speech_key('voice listing', {'backend':'edge','voice':'unused','edge_rate':'+0%'})
             subprocess.run([sys.executable, '-m', 'edge_tts', '--list-voices'], check=True, timeout=45)
+        elif args.backend == 'kokoro':
+            fail('Kokoro voices are listed at https://github.com/thewh1teagle/kokoro-onnx; default: af_heart.')
         else:
             if not shutil.which('say'):
                 fail('Offline voice listing requires macOS say.')
@@ -449,6 +507,8 @@ def main():
             fail(f'{command} is required. See README.md for setup.')
     if settings['backend'] == 'edge':
         print('Narration provider: Microsoft online neural speech through edge-tts.', flush=True)
+    if settings['backend'] == 'kokoro':
+        print('Narration provider: local Kokoro neural speech; inference stays on this computer.', flush=True)
     cache = (args.cache or output.parent / '.speech-cache').resolve()
     prepared = prepare_speech(data, settings, cache, args.workers)
     scenes, subtitles, chapters = [], [], []
