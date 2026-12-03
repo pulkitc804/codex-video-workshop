@@ -1,6 +1,6 @@
 # Video Workshop
 
-Make original narrated explainer videos on your computer by editing a JSON storyboard. The renderer creates the visuals, speech, captions, and MP4. It works offline after the dependencies are installed.
+Make original narrated explainer videos on your computer by editing a JSON storyboard. The renderer creates the visuals, speech, captions, and MP4. Choose online Microsoft neural speech for a more natural voice, or the offline macOS voice backend.
 
 ## Make your next video
 
@@ -40,18 +40,46 @@ The result is `output/my-video/video.mp4`.
 
 Combine different scene kinds in one storyboard. Add scenes by copying a complete scene object inside the `scenes` list. Keep the JSON commas and quotation marks valid.
 
-## Settings
+## Voice and render settings
 
-Set `voice` and `rate` in the storyboard or override them in a command. Rate is words per minute.
+The `edge` backend uses Microsoft's online neural speech service through `edge-tts`. It is a Microsoft voice provider. The tool does not integrate ElevenLabs. Narration text is sent to that service when `edge` is selected. It requires an internet connection but no API key.
+
+Create a Python environment with the neural dependency once.
 
 ```sh
-python3 make_video.py --list-voices
-python3 make_video.py storyboards/my-video.json --voice Samantha --rate 140
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-neural.txt
+.venv/bin/python make_video.py storyboards/quick-start.json --backend edge --edge-rate=-15%
+```
+
+Selecting `edge` defaults to `en-US-AndrewMultilingualNeural`. Negative percentages must use the equals sign so they are parsed correctly. A rate of `-15%` is slower than the provider's default. Neural speech errors stop the render explicitly. The renderer never silently switches the voice provider.
+
+Set the same options in JSON when a video should always use that voice.
+
+```json
+{
+  "backend": "edge",
+  "voice": "en-US-AndrewMultilingualNeural",
+  "edge_rate": "-15%"
+}
+```
+
+Add these fields to the top level of a complete storyboard. Command-line options override the storyboard. When changing backend with `--backend`, its default voice is used unless `--voice` is supplied.
+
+The `say` backend uses macOS's built-in voices and works offline. Its `--rate` setting is words per minute. Use `--edge-rate` for neural speech.
+
+```sh
+python3 make_video.py storyboards/my-video.json --backend say --voice Samantha --rate 140
+.venv/bin/python make_video.py --backend edge --list-voices
+python3 make_video.py --backend say --list-voices
+.venv/bin/python make_video.py storyboards/my-video.json --backend edge --voice en-US-AndrewMultilingualNeural --edge-rate=-10%
 python3 make_video.py storyboards/my-video.json --size 1080p --fps 24
 python3 make_video.py storyboards/my-video.json --output output/my-custom-folder
 ```
 
-Sizes are `720p`, `810p`, and `1080p`. Frame rates are `12`, `15`, `24`, `25`, and `30`. A scene's optional `hold` adds up to 30 seconds after its narration for reading or practice. Re-running a storyboard replaces the files in its output folder. Use a new `--output` directory to keep another version.
+Speech is prepared with up to three simultaneous workers. Use `--workers 1` or `--workers 2` to lower concurrency. Successfully generated and decoded speech is cached by caption text, backend, voice, speed, provider version, and PCM format. Re-running after an interruption reuses completed chunks. Cache files are written atomically, so unfinished speech is regenerated. By default the cache is `.speech-cache` beside the output directory. Use `--cache /path/to/cache` to choose another location. Deleting the cache forces new speech generation.
+
+Sizes are `720p`, `810p`, and `1080p`. Frame rates are `12`, `15`, `24`, `25`, and `30`. A scene's optional `hold` adds up to 30 seconds after its narration for reading or practice. Re-running a storyboard replaces the files in its output folder. Use a new `--output` directory to keep another version. The final MP4 is replaced only when encoding succeeds.
 
 ## Scene fields
 
@@ -73,19 +101,19 @@ For optional colors, add a top-level `colors` object with any of `background`, `
 
 ## Output files
 
-Each render produces an MP4 with narration and visible captions, a separate `captions.srt`, `chapters.json` with scene times, `narration.wav`, a copy of the storyboard, and a PNG preview for every scene. The `work` folder contains intermediate speech files and can be removed after a successful render.
+Each render produces an MP4 with narration and visible captions, a separate `captions.srt`, `chapters.json` with scene times, `narration.wav`, a copy of the storyboard, and a PNG preview for every scene. Decoded speech chunks are stored in the reusable speech cache beside the output directory.
 
 Captions are timed to individually generated speech chunks. Chapter times are exported as JSON. The current MP4 does not embed a selectable chapter track.
 
 ## Requirements and limits
 
-This version uses Python 3, Pillow, FFmpeg, and the built-in macOS `say` command. These are installed on the computer used to create this workshop. To set up another Mac, install Python and FFmpeg, then install Pillow in your chosen Python environment.
+This version uses Python 3, Pillow, and FFmpeg. Offline voices require macOS `say`. Neural voices additionally require `edge-tts` from `requirements-neural.txt`. Install the dependencies into the Python environment that will run the renderer.
 
 ```sh
 python3 -m pip install pillow
 ```
 
-The renderer checks the storyboard before starting. If it reports too much text or a line that is too wide, split the content into more scenes. It uses installed Arial and Menlo fonts on macOS, with DejaVu fallbacks for previews on Linux. Full narration currently requires macOS. It creates scripted 2D explanations; complex illustrations and arbitrary motion require extending the Python renderer.
+The renderer checks the storyboard before starting. If it reports too much text or a line that is too wide, split the content into more scenes. It uses installed Arial and Menlo fonts on macOS, with DejaVu fallbacks for previews on Linux. The online neural backend works wherever its Python dependencies and FFmpeg work. The offline backend requires macOS. It creates scripted 2D explanations; complex illustrations and arbitrary motion require extending the Python renderer.
 
 ## Use as a Codex skill
 
@@ -94,7 +122,8 @@ Clone this repository, install its Python dependency, and install the skill loca
 ```sh
 git clone https://github.com/pulkitc804/codex-video-workshop.git
 cd codex-video-workshop
-python3 -m pip install -r requirements.txt
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-neural.txt
 python3 scripts/install_skill.py
 ```
 
@@ -103,3 +132,5 @@ The installer uses `$CODEX_HOME/skills/make-explainer-video`, or `~/.codex/skill
 Ask Codex to use `$make-explainer-video` and describe the topic, audience, and preferred length. The skill directs Codex to write a storyboard, inspect previews, render the video, and check its streams and frames.
 
 The complete first lesson is editable in `storyboards/longest-subarray.json`.
+
+The neural provider is documented at [edge-tts](https://github.com/rany2/edge-tts).

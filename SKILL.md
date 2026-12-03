@@ -19,20 +19,26 @@ A code scene displays code as text. It does not execute it. Highlights use one-b
 
 ## Preview, render, and check
 
-Full narration currently uses macOS `say`. Python 3, Pillow, and FFmpeg are required. Check the available environment before installing anything. Use an installed voice, or list voices with `python3 <skill-dir>/make_video.py --list-voices`.
+Prefer `<skill-dir>/.venv/bin/python` when that runtime exists. Otherwise use an available Python environment, or create one and install `requirements-neural.txt` for neural voices. Pillow and FFmpeg are required. Check the available environment before installing anything.
+
+Use `--backend edge` for requests for a more natural neural voice. This is Microsoft's online neural speech service through `edge-tts`, not ElevenLabs. State the actual provider when delivering the video. The narration text is sent to Microsoft when this backend is selected. It needs internet access and no API key. The default neural voice is `en-US-AndrewMultilingualNeural` at `--edge-rate=-15%`. Preserve a user's explicitly chosen voice and rate. For a different provider, use its real integration and credentials rather than labeling another voice as that provider.
+
+Use `--backend say` for an offline macOS voice. Its speed is set in words per minute with `--rate 140`. Neural speed uses a percentage with `--edge-rate=-15%`. If the selected service fails, report and fix the error. Do not silently substitute a different provider or an offline voice.
+
+List voices with `<python> <skill-dir>/make_video.py --backend edge --list-voices` or `--backend say --list-voices`. The renderer prepares at most three speech chunks simultaneously and caches decoded chunks by text, backend, voice, rate, provider version, and format. Retrying the same output reuses completed speech. Keep cache files outside the installed skill by using an explicit user output directory.
 
 Preview before the full render.
 
 ```sh
-python3 <skill-dir>/make_video.py /absolute/path/storyboard.json --output /absolute/path/video-output --preview
+<python> <skill-dir>/make_video.py /absolute/path/storyboard.json --output /absolute/path/video-output --preview
 ```
 
 Inspect `storyboard.png` and representative individual files in `previews/`. Check text bounds, contrast, pointer positions, highlighted lines, and whether the captions agree with the visuals. Split crowded content into more scenes. The renderer reports text that cannot fit.
 
-Render the approved storyboard with the same command without `--preview`.
+Render the storyboard with the same command without `--preview`. Use the selected Python runtime and add the intended backend and voice options.
 
 ```sh
-python3 <skill-dir>/make_video.py /absolute/path/storyboard.json --output /absolute/path/video-output
+<python> <skill-dir>/make_video.py /absolute/path/storyboard.json --output /absolute/path/video-output --backend edge --edge-rate=-15%
 ```
 
 The output includes `video.mp4`, `captions.srt`, `chapters.json`, and the source storyboard. Narration is synthetic. Chapters are exported as JSON; selectable MP4 chapters are not currently embedded by this generic renderer.
