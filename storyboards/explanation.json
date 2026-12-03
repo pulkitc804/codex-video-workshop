@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "title": "Explain a new topic",
+  "subtitle": "Replace this with your subject",
+  "voice": "Samantha",
+  "rate": 145,
+  "scenes": [
+    {
+      "kind": "text",
+      "title": "What is the idea?",
+      "body": "A backup is an extra copy of something important.",
+      "narration": "A backup is an extra copy of something important. It helps when the original is lost."
+    },
+    {
+      "kind": "text",
+      "title": "A small example",
+      "body": "Keep a second copy of your project on another drive.",
+      "note": "Use an example your audience knows.",
+      "narration": "For example, keep a second copy of your project on another drive."
+    }
+  ]
+}

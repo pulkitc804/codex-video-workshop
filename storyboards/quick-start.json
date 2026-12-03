@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "title": "Explain one idea",
+  "subtitle": "A short video you can change",
+  "voice": "Samantha",
+  "rate": 150,
+  "scenes": [
+    {
+      "kind": "text",
+      "title": "Start with one idea",
+      "body": "Choose one thing your viewer should understand.",
+      "narration": "Start with one clear idea. Use simple words and show one example."
+    },
+    {
+      "kind": "steps",
+      "title": "Three steps",
+      "items": [
+        "Say what the idea means.",
+        "Show a small example.",
+        "Ask the viewer to try it."
+      ],
+      "narration": "Explain it. Show it. Then give the viewer a chance to try."
+    }
+  ]
+}

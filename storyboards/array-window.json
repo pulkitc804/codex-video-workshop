@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "title": "Show a changing array window",
+  "subtitle": "Editable array-animation example",
+  "voice": "Samantha",
+  "rate": 145,
+  "scenes": [
+    {
+      "kind": "array",
+      "title": "Start with two values",
+      "values": [
+        4,
+        4,
+        2
+      ],
+      "left": 0,
+      "right": 1,
+      "k": 1,
+      "best": 2,
+      "note": "One different value, two copies.",
+      "narration": "The two fours make a window with one different value. Its length is two."
+    },
+    {
+      "kind": "array",
+      "title": "Add the next value",
+      "values": [
+        4,
+        4,
+        2
+      ],
+      "left": 0,
+      "right": 2,
+      "k": 1,
+      "best": 2,
+      "note": "Two different values is too many here.",
+      "narration": "Adding two creates a second different value. Our limit is one."
+    },
+    {
+      "kind": "array",
+      "title": "Move the left edge",
+      "values": [
+        4,
+        4,
+        2
+      ],
+      "left": 2,
+      "right": 2,
+      "k": 1,
+      "best": 2,
+      "note": "Keep the best earlier length.",
+      "narration": "Remove both fours. The new window contains only two. The best length stays two."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "title": "Explain a small function",
+  "subtitle": "Code walkthrough example",
+  "voice": "Samantha",
+  "rate": 145,
+  "scenes": [
+    {
+      "kind": "code",
+      "title": "Add the numbers",
+      "code": "def total(numbers):\n    result = 0\n    for number in numbers:\n        result += number\n    return result",
+      "highlight": [
+        2,
+        4
+      ],
+      "explanation": "Start at zero. Add each number.",
+      "narration": "Result starts at zero. Each number is added to result."
+    },
+    {
+      "kind": "code",
+      "title": "Return the answer",
+      "code": "def total(numbers):\n    result = 0\n    for number in numbers:\n        result += number\n    return result",
+      "highlight": [
+        5
+      ],
+      "explanation": "Return the final total.",
+      "narration": "After every number is included, return the total."
+    }
+  ]
+}

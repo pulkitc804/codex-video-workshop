@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "title": "Teach a process",
+  "subtitle": "A simple process example",
+  "voice": "Samantha",
+  "rate": 145,
+  "scenes": [
+    {
+      "kind": "steps",
+      "title": "Before you submit a project",
+      "items": [
+        "Read the requirements.",
+        "Try a small example.",
+        "Check the result.",
+        "Explain what you did."
+      ],
+      "narration": "Read the requirements first. Try a small example. Check the result, and explain what you did.",
+      "hold": 1.5
+    }
+  ]
+}

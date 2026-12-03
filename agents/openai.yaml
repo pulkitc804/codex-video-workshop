@@ -1,0 +1,4 @@
+interface:
+  display_name: "Animated Explainer Videos"
+  short_description: "Make narrated animated videos from editable storyboards"
+  default_prompt: "Use $make-explainer-video to make a simple narrated animated video explaining my topic."

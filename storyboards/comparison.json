@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "title": "Compare two choices",
+  "subtitle": "An example comparison",
+  "voice": "Samantha",
+  "rate": 145,
+  "scenes": [
+    {
+      "kind": "compare",
+      "title": "Two ways to take notes",
+      "left": {
+        "title": "Paper",
+        "body": "Easy to sketch. No battery needed. Harder to search."
+      },
+      "right": {
+        "title": "Digital",
+        "body": "Easy to search and copy. Needs a device."
+      },
+      "narration": "Paper makes sketching easy. Digital notes are easy to search. The best choice depends on what you need."
+    }
+  ]
+}

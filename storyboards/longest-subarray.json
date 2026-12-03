@@ -1,0 +1,585 @@
+{
+  "version": 1,
+  "title": "Longest Subarray With At Most K Distinct Values",
+  "subtitle": "A slow, visual explanation of sliding windows and frequency maps",
+  "voice": "Samantha",
+  "rate": 145,
+  "scenes": [
+    {
+      "title": "The goal",
+      "narration": "Let us solve problem one, slowly. We want the longest block of numbers that contains at most two different numbers.",
+      "note": "k = 2 means at most 2 different values.",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 0,
+      "right": 3,
+      "best": 4,
+      "k": 2
+    },
+    {
+      "title": "Different values and length",
+      "narration": "Look at one, two, one, two. There are four numbers in this block. But there are only two different values: one and two.",
+      "note": "Length = 4. Different values = 2.",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 0,
+      "right": 3,
+      "best": 4,
+      "k": 2
+    },
+    {
+      "title": "The numbers must stay next to each other",
+      "narration": "We must choose a continuous block. We cannot skip numbers in the middle. This continuous block is called a subarray.",
+      "note": "A subarray is one unbroken block.",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 0,
+      "right": 3,
+      "best": 4,
+      "k": 2
+    },
+    {
+      "title": "At most means two or fewer",
+      "narration": "At most two also allows just one different value. So one, one, one is allowed. Repeating a number is fine.",
+      "note": "One different value. Three copies. Still valid.",
+      "kind": "array",
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "left": 0,
+      "right": 2,
+      "best": 3,
+      "k": 2
+    },
+    {
+      "title": "K limits kinds, not copies",
+      "narration": "In this lesson, K limits how many different values we have. It does not limit how many times each value can repeat.",
+      "note": "Our rule: different values \u2264 2",
+      "kind": "array",
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "left": 0,
+      "right": 2,
+      "best": 3,
+      "k": 2
+    },
+    {
+      "title": "A window is the block we are checking",
+      "narration": "We call our current block a window. The left pointer marks its first position. The right pointer marks its last position.",
+      "note": "Pointers are positions in the array.",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 0,
+      "right": 3,
+      "best": 4,
+      "k": 2
+    },
+    {
+      "title": "Grow, check, shrink",
+      "narration": "Move right to include the next number. If that creates too many different values, move left until the window is allowed again.",
+      "note": "Grow on the right. Shrink on the left.",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 0,
+      "right": 3,
+      "best": 4,
+      "k": 2
+    },
+    {
+      "title": "A map remembers the copies",
+      "narration": "Our map stores two pieces of information. The key is a number. The value says how many copies are inside the current window.",
+      "note": "number \u2192 copies inside the window",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 0,
+      "right": 3,
+      "best": 4,
+      "k": 2
+    },
+    {
+      "title": "Read the map",
+      "narration": "One maps to two means two copies of one. Two maps to two means two copies of two. Two keys means two different values.",
+      "note": "Map size = number of different values.",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 0,
+      "right": 3,
+      "best": 4,
+      "k": 2
+    },
+    {
+      "title": "Why a set is not enough here",
+      "narration": "If one copy of one leaves, another copy may remain. We must remember its count. That is why a frequency map helps us.",
+      "note": "Remove one copy, not every copy.",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 1,
+      "right": 3,
+      "best": 4,
+      "k": 2
+    },
+    {
+      "title": "Start with an empty window",
+      "narration": "Now let us run the algorithm from the beginning. Left starts at position zero. Best starts at zero because we have not checked anything yet.",
+      "note": "best remembers the longest valid length.",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 0,
+      "right": -1,
+      "best": 0,
+      "k": 2
+    },
+    {
+      "title": "Add the first 1",
+      "narration": "Right reaches the first one. Add it to the map with count one. The window has one different value. Its length is one.",
+      "note": "Valid: 1 different value \u2264 2",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 0,
+      "right": 0,
+      "best": 1,
+      "k": 2
+    },
+    {
+      "title": "Add 2",
+      "narration": "Move right to two. Add two with count one. We now have two different values, so this window is allowed. Best becomes two.",
+      "note": "Valid: 2 different values \u2264 2",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 0,
+      "right": 1,
+      "best": 2,
+      "k": 2
+    },
+    {
+      "title": "Add another 1",
+      "narration": "Move right to one again. Increase the count of one to two. We still have only two different values. The window length is now three.",
+      "note": "Another copy does not create a new key.",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 0,
+      "right": 2,
+      "best": 3,
+      "k": 2
+    },
+    {
+      "title": "Add another 2",
+      "narration": "Move right to two again. Its count becomes two. The block one, two, one, two is valid. Save its length, four, in best.",
+      "note": "best = 4",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 0,
+      "right": 3,
+      "best": 4,
+      "k": 2
+    },
+    {
+      "title": "Add 3: too many different values",
+      "narration": "Now add three. The map has keys one, two, and three. That is three different values. Our limit is two, so this window is too large.",
+      "note": "Invalid: 3 different values > 2",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 0,
+      "right": 4,
+      "best": 4,
+      "k": 2
+    },
+    {
+      "title": "Remove the first 1",
+      "narration": "Remove the number at left. That is the first one. Its count falls from two to one. Move left forward. Three different values still remain.",
+      "note": "1 still has a copy inside. Keep its key.",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 1,
+      "right": 4,
+      "best": 4,
+      "k": 2
+    },
+    {
+      "title": "Remove the first 2",
+      "narration": "The window is still invalid. Remove the next number, two. Its count falls to one. Move left again. We still have three different values.",
+      "note": "Still invalid. Keep shrinking.",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 2,
+      "right": 4,
+      "best": 4,
+      "k": 2
+    },
+    {
+      "title": "Remove the last remaining 1",
+      "narration": "Remove the next one. Its count reaches zero. Delete its key from the map. Now only two and three remain, so the window is valid.",
+      "note": "Count reaches 0 \u2192 remove the key.",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 3,
+      "right": 4,
+      "best": 4,
+      "k": 2
+    },
+    {
+      "title": "Current length and best are different",
+      "narration": "Our current window is two, three. Its length is two. But the earlier window had length four. Best keeps four. We return best, not the final window length.",
+      "note": "Current length = 2. Best length = 4.",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 3,
+      "right": 4,
+      "best": 4,
+      "k": 2
+    },
+    {
+      "title": "Why do we need while?",
+      "narration": "Notice that we removed three numbers before the window became valid. A while loop keeps checking. An if statement would remove only one number.",
+      "note": "Keep shrinking until the rule is true.",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 3,
+      "right": 4,
+      "best": 4,
+      "k": 2
+    },
+    {
+      "title": "The Java code",
+      "narration": "Here is the whole method. We will connect each part to the pictures we just watched. You do not need to memorize it.",
+      "note": "Understand what each part tracks.",
+      "kind": "code",
+      "code": "public int longestAtMostKDistinct(int[] nums, int k) {\n    Map<Integer, Integer> counts = new HashMap<>();\n    int left = 0;\n    int best = 0;\n\n    for (int right = 0; right < nums.length; right++) {\n        int current = nums[right];\n        counts.put(current, counts.getOrDefault(current, 0) + 1);\n\n        while (counts.size() > k) {\n            int leaving = nums[left];\n            int remaining = counts.get(leaving) - 1;\n            if (remaining == 0) counts.remove(leaving);\n            else counts.put(leaving, remaining);\n            left++;\n        }\n\n        best = Math.max(best, right - left + 1);\n    }\n    return best;\n}",
+      "highlight": [],
+      "explanation": "Understand what each part tracks."
+    },
+    {
+      "title": "Create the map and pointers",
+      "narration": "The map connects an integer value to its integer count. Left marks the start. Best remembers the longest valid length we have found.",
+      "note": "Integer key: the number. Integer value: its count.",
+      "kind": "code",
+      "code": "public int longestAtMostKDistinct(int[] nums, int k) {\n    Map<Integer, Integer> counts = new HashMap<>();\n    int left = 0;\n    int best = 0;\n\n    for (int right = 0; right < nums.length; right++) {\n        int current = nums[right];\n        counts.put(current, counts.getOrDefault(current, 0) + 1);\n\n        while (counts.size() > k) {\n            int leaving = nums[left];\n            int remaining = counts.get(leaving) - 1;\n            if (remaining == 0) counts.remove(leaving);\n            else counts.put(leaving, remaining);\n            left++;\n        }\n\n        best = Math.max(best, right - left + 1);\n    }\n    return best;\n}",
+      "highlight": [
+        2,
+        3,
+        4
+      ],
+      "explanation": "Integer key: the number. Integer value: its count."
+    },
+    {
+      "title": "Move right and read the new number",
+      "narration": "The for loop moves right through the array. Current is the number at that position. Reading current does not change the input array.",
+      "note": "right is a position. current is a value.",
+      "kind": "code",
+      "code": "public int longestAtMostKDistinct(int[] nums, int k) {\n    Map<Integer, Integer> counts = new HashMap<>();\n    int left = 0;\n    int best = 0;\n\n    for (int right = 0; right < nums.length; right++) {\n        int current = nums[right];\n        counts.put(current, counts.getOrDefault(current, 0) + 1);\n\n        while (counts.size() > k) {\n            int leaving = nums[left];\n            int remaining = counts.get(leaving) - 1;\n            if (remaining == 0) counts.remove(leaving);\n            else counts.put(leaving, remaining);\n            left++;\n        }\n\n        best = Math.max(best, right - left + 1);\n    }\n    return best;\n}",
+      "highlight": [
+        6,
+        7
+      ],
+      "explanation": "right is a position. current is a value."
+    },
+    {
+      "title": "Increase its frequency",
+      "narration": "Get or default reads the old count. If the key is missing, use zero. Add one, then put the new count into the map.",
+      "note": "Old count + 1 = new count.",
+      "kind": "code",
+      "code": "public int longestAtMostKDistinct(int[] nums, int k) {\n    Map<Integer, Integer> counts = new HashMap<>();\n    int left = 0;\n    int best = 0;\n\n    for (int right = 0; right < nums.length; right++) {\n        int current = nums[right];\n        counts.put(current, counts.getOrDefault(current, 0) + 1);\n\n        while (counts.size() > k) {\n            int leaving = nums[left];\n            int remaining = counts.get(leaving) - 1;\n            if (remaining == 0) counts.remove(leaving);\n            else counts.put(leaving, remaining);\n            left++;\n        }\n\n        best = Math.max(best, right - left + 1);\n    }\n    return best;\n}",
+      "highlight": [
+        8
+      ],
+      "explanation": "Old count + 1 = new count."
+    },
+    {
+      "title": "Check the number of different values",
+      "narration": "Map size counts the keys. While that size is greater than K, the window contains too many different values, so we must shrink.",
+      "note": "counts.size() > k means invalid.",
+      "kind": "code",
+      "code": "public int longestAtMostKDistinct(int[] nums, int k) {\n    Map<Integer, Integer> counts = new HashMap<>();\n    int left = 0;\n    int best = 0;\n\n    for (int right = 0; right < nums.length; right++) {\n        int current = nums[right];\n        counts.put(current, counts.getOrDefault(current, 0) + 1);\n\n        while (counts.size() > k) {\n            int leaving = nums[left];\n            int remaining = counts.get(leaving) - 1;\n            if (remaining == 0) counts.remove(leaving);\n            else counts.put(leaving, remaining);\n            left++;\n        }\n\n        best = Math.max(best, right - left + 1);\n    }\n    return best;\n}",
+      "highlight": [
+        10
+      ],
+      "explanation": "counts.size() > k means invalid."
+    },
+    {
+      "title": "Remove one occurrence from the left",
+      "narration": "Leaving is the number at the left edge. Subtract one from its count. If no copies remain, remove its key. Otherwise, save the smaller count.",
+      "note": "Keep a key while any copies remain.",
+      "kind": "code",
+      "code": "public int longestAtMostKDistinct(int[] nums, int k) {\n    Map<Integer, Integer> counts = new HashMap<>();\n    int left = 0;\n    int best = 0;\n\n    for (int right = 0; right < nums.length; right++) {\n        int current = nums[right];\n        counts.put(current, counts.getOrDefault(current, 0) + 1);\n\n        while (counts.size() > k) {\n            int leaving = nums[left];\n            int remaining = counts.get(leaving) - 1;\n            if (remaining == 0) counts.remove(leaving);\n            else counts.put(leaving, remaining);\n            left++;\n        }\n\n        best = Math.max(best, right - left + 1);\n    }\n    return best;\n}",
+      "highlight": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "explanation": "Keep a key while any copies remain."
+    },
+    {
+      "title": "Move left forward",
+      "narration": "Then increase left by one. The while loop checks again. We keep doing this until the window contains at most K different values.",
+      "note": "Each move removes one position.",
+      "kind": "code",
+      "code": "public int longestAtMostKDistinct(int[] nums, int k) {\n    Map<Integer, Integer> counts = new HashMap<>();\n    int left = 0;\n    int best = 0;\n\n    for (int right = 0; right < nums.length; right++) {\n        int current = nums[right];\n        counts.put(current, counts.getOrDefault(current, 0) + 1);\n\n        while (counts.size() > k) {\n            int leaving = nums[left];\n            int remaining = counts.get(leaving) - 1;\n            if (remaining == 0) counts.remove(leaving);\n            else counts.put(leaving, remaining);\n            left++;\n        }\n\n        best = Math.max(best, right - left + 1);\n    }\n    return best;\n}",
+      "highlight": [
+        10,
+        15,
+        16
+      ],
+      "explanation": "Each move removes one position."
+    },
+    {
+      "title": "Measure the valid window",
+      "narration": "Right minus left plus one counts every position, including both ends. Compare this length with best. Save whichever number is larger.",
+      "note": "best = larger of old best and current length",
+      "kind": "code",
+      "code": "public int longestAtMostKDistinct(int[] nums, int k) {\n    Map<Integer, Integer> counts = new HashMap<>();\n    int left = 0;\n    int best = 0;\n\n    for (int right = 0; right < nums.length; right++) {\n        int current = nums[right];\n        counts.put(current, counts.getOrDefault(current, 0) + 1);\n\n        while (counts.size() > k) {\n            int leaving = nums[left];\n            int remaining = counts.get(leaving) - 1;\n            if (remaining == 0) counts.remove(leaving);\n            else counts.put(leaving, remaining);\n            left++;\n        }\n\n        best = Math.max(best, right - left + 1);\n    }\n    return best;\n}",
+      "highlight": [
+        18
+      ],
+      "explanation": "best = larger of old best and current length"
+    },
+    {
+      "title": "Return the remembered answer",
+      "narration": "When the loop finishes, return best. For our example, best is four, from the earlier block one, two, one, two.",
+      "note": "Return 4 for [1, 2, 1, 2, 3], k = 2.",
+      "kind": "code",
+      "code": "public int longestAtMostKDistinct(int[] nums, int k) {\n    Map<Integer, Integer> counts = new HashMap<>();\n    int left = 0;\n    int best = 0;\n\n    for (int right = 0; right < nums.length; right++) {\n        int current = nums[right];\n        counts.put(current, counts.getOrDefault(current, 0) + 1);\n\n        while (counts.size() > k) {\n            int leaving = nums[left];\n            int remaining = counts.get(leaving) - 1;\n            if (remaining == 0) counts.remove(leaving);\n            else counts.put(leaving, remaining);\n            left++;\n        }\n\n        best = Math.max(best, right - left + 1);\n    }\n    return best;\n}",
+      "highlight": [
+        20
+      ],
+      "explanation": "Return 4 for [1, 2, 1, 2, 3], k = 2."
+    },
+    {
+      "title": "Why does this find the longest block?",
+      "narration": "For each right position, we keep the longest valid window ending there. We only remove a starting position after it makes the window invalid.",
+      "note": "Check every right end. Remember the best length.",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 0,
+      "right": 3,
+      "best": 4,
+      "k": 2
+    },
+    {
+      "title": "Why can we leave old starts behind?",
+      "narration": "Adding more numbers cannot reduce the number of different values. So an invalid start will stay invalid as right moves forward. We can safely leave it behind.",
+      "note": "Adding a value cannot make an invalid window valid.",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 3,
+      "right": 4,
+      "best": 4,
+      "k": 2
+    },
+    {
+      "title": "Two forward walks",
+      "narration": "Right moves forward at most N times. Left also moves forward at most N times in the entire run. It does not restart for each right position.",
+      "note": "Each number enters once and leaves at most once.",
+      "kind": "steps",
+      "items": [
+        "Right moves forward at most n times.",
+        "Left moves forward at most n times in total.",
+        "Each number enters once and leaves at most once."
+      ]
+    },
+    {
+      "title": "Time and memory",
+      "narration": "With average constant time map operations, total time is O of N. The map holds current different values: at most K plus one briefly, and never more than N.",
+      "note": "Time: O(n) expected. Extra space: O(min(n, k + 1)).",
+      "kind": "steps",
+      "items": [
+        "Right moves forward at most n times.",
+        "Left moves forward at most n times in total.",
+        "Each number enters once and leaves at most once."
+      ]
+    },
+    {
+      "title": "Two small edge cases",
+      "narration": "If the array is empty, the answer is zero. If K is zero, no nonempty window is allowed. The answer is also zero.",
+      "note": "The method handles both cases.",
+      "kind": "compare",
+      "left": {
+        "title": "Empty array",
+        "body": "There are no numbers to choose. The answer is 0."
+      },
+      "right": {
+        "title": "k = 0",
+        "body": "No nonempty window is allowed. The answer is 0."
+      }
+    },
+    {
+      "title": "Your turn: pause and try",
+      "narration": "Pause here. For four, four, two, with K equal to one, what is the longest allowed block? What should happen when two enters?",
+      "note": "Pause the video and try it yourself.",
+      "kind": "array",
+      "values": [
+        4,
+        4,
+        2
+      ],
+      "left": 0,
+      "right": 1,
+      "best": 2,
+      "k": 1,
+      "hold": 5
+    },
+    {
+      "title": "Practice answer",
+      "narration": "The two fours form a valid block of length two. When two enters, remove both fours before the window is valid again. Best stays two.",
+      "note": "Current window [2]. Best window [4, 4].",
+      "kind": "array",
+      "values": [
+        4,
+        4,
+        2
+      ],
+      "left": 2,
+      "right": 2,
+      "best": 2,
+      "k": 1
+    },
+    {
+      "title": "The idea to remember",
+      "narration": "Grow right. Count copies. Shrink left if there are too many different values. Remove keys at zero. Remember the longest valid length.",
+      "note": "Grow \u2192 count \u2192 shrink \u2192 remember",
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "left": 0,
+      "right": 3,
+      "best": 4,
+      "k": 2
+    }
+  ]
+}
